@@ -321,9 +321,27 @@ export const RichTextNoteEditor: React.FC<RichTextNoteEditorProps> = ({
         onInput={syncMarkdown}
         onKeyDown={handleKeyDown}
         onPaste={(e) => {
-          if (e.clipboardData?.files?.length && onPasteFiles) {
+          const items = e.clipboardData?.items;
+          const imageFiles: File[] = [];
+          if (items) {
+            for (const item of Array.from(items)) {
+              if (item.type.startsWith('image/')) {
+                const file = item.getAsFile();
+                if (file) imageFiles.push(file);
+              }
+            }
+          }
+          if (imageFiles.length === 0 && e.clipboardData?.files?.length) {
+            for (const file of Array.from(e.clipboardData.files)) {
+              if (file.type.startsWith('image/')) imageFiles.push(file);
+            }
+          }
+          if (imageFiles.length > 0 && onPasteFiles) {
             e.preventDefault();
-            onPasteFiles(e.clipboardData.files);
+            e.stopPropagation();
+            const dt = new DataTransfer();
+            imageFiles.forEach((f) => dt.items.add(f));
+            onPasteFiles(dt.files);
           }
         }}
         className={`gd-rich-editor gd-no-focus-outline w-full text-sm text-slate-900 dark:text-slate-100 bg-transparent leading-relaxed break-words ${minHeightClass}`}

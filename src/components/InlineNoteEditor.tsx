@@ -83,15 +83,22 @@ export const InlineNoteEditor: React.FC<InlineNoteEditorProps> = ({
   useEffect(() => {
     const handlePaste = (e: ClipboardEvent) => {
       const items = e.clipboardData?.items;
-      if (!items) return;
       const imageFiles: File[] = [];
-      for (const item of items) {
-        if (item.type.startsWith('image/')) {
-          const f = item.getAsFile();
-          if (f) imageFiles.push(f);
+      if (items) {
+        for (const item of Array.from(items)) {
+          if (item.type.startsWith('image/')) {
+            const f = item.getAsFile();
+            if (f) imageFiles.push(f);
+          }
+        }
+      }
+      if (imageFiles.length === 0 && e.clipboardData?.files?.length) {
+        for (const f of Array.from(e.clipboardData.files)) {
+          if (f.type.startsWith('image/')) imageFiles.push(f);
         }
       }
       if (imageFiles.length > 0) {
+        e.preventDefault();
         addFiles(imageFiles);
       }
     };
@@ -246,6 +253,22 @@ export const InlineNoteEditor: React.FC<InlineNoteEditorProps> = ({
           onPasteFiles={addFiles}
           minHeightClass="min-h-[190px]"
         />
+      </div>
+
+      {/* Quick Screenshot Paste / Drop Banner */}
+      <div
+        onClick={() => fileInputRef.current?.click()}
+        className="mt-4 rounded-xl border border-dashed border-amber-500/40 bg-amber-500/5 hover:bg-amber-500/10 px-4 py-2.5 flex items-center justify-between gap-3 cursor-pointer transition-colors"
+      >
+        <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+          <Paperclip className="w-4 h-4 text-amber-500 shrink-0" />
+          <span>
+            Press <kbd className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-amber-500 font-semibold text-[11px]">Ctrl+V</kbd> anywhere to paste a screenshot, drag &amp; drop, or click to upload
+          </span>
+        </div>
+        <span className="text-[11px] font-medium text-amber-500 shrink-0">
+          {screenshots.length} attached
+        </span>
       </div>
 
       {/* Attached Images & Files */}
