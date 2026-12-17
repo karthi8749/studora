@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Download, Moon, Search, Sun, Upload } from 'lucide-react';
+import { CloudUpload, Download, Moon, Search, Sun, Upload } from 'lucide-react';
 
 interface NavbarProps {
   searchQuery: string;
@@ -8,6 +8,8 @@ interface NavbarProps {
   onToggleTheme: () => void;
   onExport: () => void;
   onImport: (file: File) => void;
+  onOpenGitHubSync: () => void;
+  hasUnsyncedChanges: boolean;
   onGoHome: () => void;
 }
 
@@ -18,6 +20,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onToggleTheme,
   onExport,
   onImport,
+  onOpenGitHubSync,
+  hasUnsyncedChanges,
   onGoHome,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -51,6 +55,18 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
+          <button
+            onClick={onOpenGitHubSync}
+            title="Upload / Sync to GitHub"
+            className="px-3 py-1.5 rounded-xl text-xs font-semibold text-amber-500 bg-amber-500/10 hover:bg-amber-500/15 border border-amber-500/40 flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            <CloudUpload className="w-4 h-4 shrink-0" />
+            <span className="hidden sm:inline">Upload to GitHub</span>
+            {hasUnsyncedChanges && (
+              <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+            )}
+          </button>
+
           <button
             onClick={onExport}
             title="Export JSON Backup"

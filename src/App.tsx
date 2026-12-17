@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Dashboard } from './components/Dashboard';
+import { GitHubSyncModal } from './components/GitHubSyncModal';
 import { LightboxModal } from './components/LightboxModal';
 import { Navbar } from './components/Navbar';
 import { TopicView } from './components/TopicView';
@@ -13,6 +14,17 @@ import {
   saveNote,
   saveTopic,
 } from './db/indexedDb';
+import {
+  clearGitHubConfig,
+  GitHubSyncConfig,
+  loadGitHubConfig,
+  loadHasUnsynced,
+  pullFromGitHub,
+  saveGitHubConfig,
+  saveHasUnsynced,
+  testGitHubConnection,
+  uploadToGitHub,
+} from './sync/githubSync';
 import { ExportPayload, Note, Screenshot, Topic, WebLink } from './types';
 
 export function App() {
@@ -23,6 +35,15 @@ export function App() {
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [isDark, setIsDark] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [githubSyncOpen, setGithubSyncOpen] = useState(false);
+  const [githubConfig, setGithubConfig] = useState<GitHubSyncConfig>(() => loadGitHubConfig());
+  const [hasUnsyncedChanges, setHasUnsyncedChanges] = useState<boolean>(() => loadHasUnsynced());
+  const [syncing, setSyncing] = useState(false);
+
+  const markUnsynced = () => {
+    setHasUnsyncedChanges(true);
+    saveHasUnsynced(true);
+  };
 
   useEffect(() => {
     const root = document.documentElement;
@@ -62,12 +83,14 @@ export function App() {
       updatedAt: now,
     };
     await saveTopic(topic);
+    markUnsynced();
     await loadData();
   };
 
   const handleDeleteTopic = async (topicId: string) => {
     await deleteTopicAndNotes(topicId);
     if (selectedTopicId === topicId) setSelectedTopicId(null);
+    markUnsynced();
     await loadData();
   };
 
@@ -95,11 +118,13 @@ export function App() {
     if (parentTopic) {
       await saveTopic({ ...parentTopic, updatedAt: now });
     }
+    markUnsynced();
     await loadData();
   };
 
   const handleDeleteNote = async (noteId: string) => {
     await deleteNote(noteId);
+    markUnsynced();
     await loadData();
   };
 
@@ -125,6 +150,45 @@ export function App() {
     }
   };
 
+  const handleSaveGitHubConfig = async (cfg: GitHubSyncConfig) => {
+    await testGitHubConnection(cfg);
+    saveGitHubConfig(cfg);
+    setGithubConfig(cfg);
+  };
+
+  const handleDisconnectGitHub = () => {
+    clearGitHubConfig();
+    setGithubConfig({ owner: '', repo: '', branch: 'main', token: '' });
+  };
+
+  const handleUploadToGitHub = async () => {
+    setSyncing(true);
+    try {
+      const payload = await exportAllData();
+      await uploadToGitHub(githubConfig, payload);
+      const updatedConfig = { ...githubConfig, lastSyncedAt: Date.now() };
+      saveGitHubConfig(updatedConfig);
+      setGithubConfig(updatedConfig);
+      setHasUnsyncedChanges(false);
+      saveHasUnsynced(false);
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handlePullFromGitHub = async () => {
+    setSyncing(true);
+    try {
+      const payload = await pullFromGitHub(githubConfig);
+      await importAllData(payload);
+      setHasUnsyncedChanges(false);
+      saveHasUnsynced(false);
+      await loadData();
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const activeTopic = topics.find((t) => t.id === selectedTopicId) || null;
   const activeTopicNotes = notes.filter((n) => n.topicId === selectedTopicId);
 
@@ -137,6 +201,8 @@ export function App() {
         onToggleTheme={() => setIsDark((prev) => !prev)}
         onExport={handleExport}
         onImport={handleImport}
+        onOpenGitHubSync={() => setGithubSyncOpen(true)}
+        hasUnsyncedChanges={hasUnsyncedChanges}
         onGoHome={() => {
           setSelectedTopicId(null);
           setSearchQuery('');
@@ -175,6 +241,18 @@ export function App() {
       )}
 
       <LightboxModal imageUrl={previewImage} onClose={() => setPreviewImage(null)} />
+
+      <GitHubSyncModal
+        open={githubSyncOpen}
+        config={githubConfig}
+        hasUnsyncedChanges={hasUnsyncedChanges}
+        syncing={syncing}
+        onClose={() => setGithubSyncOpen(false)}
+        onSaveConfig={handleSaveGitHubConfig}
+        onDisconnect={handleDisconnectGitHub}
+        onUpload={handleUploadToGitHub}
+        onPull={handlePullFromGitHub}
+      />
     </div>
   );
 }
