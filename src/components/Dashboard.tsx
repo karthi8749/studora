@@ -1,0 +1,260 @@
+import React, { useState } from 'react';
+import { FileText, FolderOpen, Image as ImageIcon, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Note, Topic } from '../types';
+
+interface DashboardProps {
+  topics: Topic[];
+  notes: Note[];
+  searchQuery: string;
+  onSelectTopic: (topicId: string) => void;
+  onSaveTopic: (topic: Omit<Topic, 'id' | 'createdAt' | 'updatedAt'>, existingId?: string) => void;
+  onDeleteTopic: (topicId: string) => void;
+}
+
+export const Dashboard: React.FC<DashboardProps> = ({
+  topics,
+  notes,
+  searchQuery,
+  onSelectTopic,
+  onSaveTopic,
+  onDeleteTopic,
+}) => {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingTopic, setEditingTopic] = useState<Topic | null>(null);
+  const [title, setTitle] = useState('');
+  const [courseName, setCourseName] = useState('');
+  const [description, setDescription] = useState('');
+
+  const openCreateModal = () => {
+    setEditingTopic(null);
+    setTitle('');
+    setCourseName('');
+    setDescription('');
+    setModalOpen(true);
+  };
+
+  const openEditModal = (e: React.MouseEvent, topic: Topic) => {
+    e.stopPropagation();
+    setEditingTopic(topic);
+    setTitle(topic.title);
+    setCourseName(topic.courseName || '');
+    setDescription(topic.description);
+    setModalOpen(true);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    onSaveTopic(
+      {
+        title: title.trim(),
+        courseName: courseName.trim() || undefined,
+        description: description.trim(),
+      },
+      editingTopic?.id
+    );
+    setModalOpen(false);
+  };
+
+  const filteredTopics = topics.filter((t) => {
+    const q = searchQuery.toLowerCase();
+    if (!q) return true;
+    return (
+      t.title.toLowerCase().includes(q) ||
+      t.description.toLowerCase().includes(q) ||
+      (t.courseName && t.courseName.toLowerCase().includes(q))
+    );
+  });
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+            Study Topics
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Click a topic to view your lecture notes and uploaded screenshots.
+          </p>
+        </div>
+        <button
+          onClick={openCreateModal}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-semibold text-sm shadow-lg shadow-amber-500/20 transition-all cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          New Topic
+        </button>
+      </div>
+
+      {filteredTopics.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700/80 bg-white/60 dark:bg-[#1B1E26]/60 p-12 text-center">
+          <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto mb-4">
+            <FolderOpen className="w-6 h-6" />
+          </div>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            {searchQuery ? 'No matching topics found' : 'No topics yet'}
+          </h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
+            {searchQuery
+              ? 'Try a different search term.'
+              : 'Create your first topic like "Microservices" or "System Design" to start saving Udemy notes.'}
+          </p>
+          {!searchQuery && (
+            <button
+              onClick={openCreateModal}
+              className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-colors cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Create Topic
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filteredTopics.map((topic) => {
+            const topicNotes = notes.filter((n) => n.topicId === topic.id);
+            const screenshotCount = topicNotes.reduce((acc, n) => acc + n.screenshots.length, 0);
+
+            return (
+              <div
+                key={topic.id}
+                onClick={() => onSelectTopic(topic.id)}
+                className="group relative rounded-2xl bg-white dark:bg-[#1B1E26] border border-slate-200/90 dark:border-slate-800 hover:border-amber-500/60 dark:hover:border-amber-500/50 p-5 shadow-sm hover:shadow-xl hover:shadow-amber-500/5 transition-all cursor-pointer flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                      {topic.courseName || 'Udemy Course'}
+                    </span>
+                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        onClick={(e) => openEditModal(e, topic)}
+                        title="Edit topic"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-amber-500/10 transition-colors"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (confirm(`Delete "${topic.title}" and all its notes?`)) {
+                            onDeleteTopic(topic.id);
+                          }
+                        }}
+                        title="Delete topic"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <h2 className="mt-3 text-lg font-bold text-slate-900 dark:text-slate-100 group-hover:text-amber-500 transition-colors">
+                    {topic.title}
+                  </h2>
+                  {topic.description && (
+                    <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 line-clamp-2">
+                      {topic.description}
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex items-center gap-1">
+                      <FileText className="w-3.5 h-3.5 text-amber-500" />
+                      {topicNotes.length} {topicNotes.length === 1 ? 'note' : 'notes'}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <ImageIcon className="w-3.5 h-3.5 text-orange-500" />
+                      {screenshotCount} {screenshotCount === 1 ? 'screenshot' : 'screenshots'}
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-slate-400">
+                    {new Date(topic.updatedAt).toLocaleDateString()}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#1B1E26] border border-slate-200 dark:border-slate-800 p-6 shadow-2xl">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+                {editingTopic ? 'Edit Topic' : 'New Study Topic'}
+              </h2>
+              <button
+                onClick={() => setModalOpen(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  Topic Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="e.g., Microservices"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#111318] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  Udemy Course (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={courseName}
+                  onChange={(e) => setCourseName(e.target.value)}
+                  placeholder="e.g., Master Microservices with Spring Boot"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#111318] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  Short Description
+                </label>
+                <textarea
+                  rows={3}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="What are you learning in this topic?"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#111318] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 resize-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/20 hover:from-amber-400 hover:to-orange-500 cursor-pointer"
+                >
+                  {editingTopic ? 'Save Changes' : 'Create Topic'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
