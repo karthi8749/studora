@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { ArrowLeft, FileText, Plus } from 'lucide-react';
-import { Note, Screenshot, Topic } from '../types';
+import { Note, Screenshot, Topic, WebLink } from '../types';
+import { InlineNoteEditor } from './InlineNoteEditor';
 import { NoteCard } from './NoteCard';
-import { NoteEditorModal } from './NoteEditorModal';
 
 interface TopicViewProps {
   topic: Topic;
@@ -10,7 +10,7 @@ interface TopicViewProps {
   searchQuery: string;
   onBack: () => void;
   onSaveNote: (
-    data: { title: string; content: string; screenshots: Screenshot[] },
+    data: { title: string; content: string; screenshots: Screenshot[]; links: WebLink[] },
     existingNoteId?: string
   ) => void;
   onDeleteNote: (noteId: string) => void;
@@ -55,7 +55,7 @@ export const TopicView: React.FC<TopicViewProps> = ({
         Back to Topics
       </button>
 
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800 mb-6">
         <div>
           {topic.courseName && (
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 mb-2">
@@ -79,7 +79,24 @@ export const TopicView: React.FC<TopicViewProps> = ({
         </button>
       </div>
 
-      {filteredNotes.length === 0 ? (
+      {/* Inline GD Atlas-style Note Editor */}
+      {editorOpen && (
+        <InlineNoteEditor
+          initialNote={editingNote}
+          onClose={() => {
+            setEditorOpen(false);
+            setEditingNote(null);
+          }}
+          onSave={(data) => {
+            onSaveNote(data, editingNote?.id);
+            setEditorOpen(false);
+            setEditingNote(null);
+          }}
+          onPreviewImage={onPreviewImage}
+        />
+      )}
+
+      {filteredNotes.length === 0 && !editorOpen ? (
         <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700/80 bg-white/60 dark:bg-[#1B1E26]/60 p-12 text-center">
           <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto mb-4">
             <FileText className="w-6 h-6" />
@@ -87,18 +104,13 @@ export const TopicView: React.FC<TopicViewProps> = ({
           <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
             {searchQuery ? 'No matching notes' : 'No notes in this topic yet'}
           </h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
-            {searchQuery
-              ? 'Try another search keyword.'
-              : 'Click "Add Note" to write lecture notes and paste or upload Udemy screenshots.'}
-          </p>
           {!searchQuery && (
             <button
               onClick={handleOpenCreate}
               className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              Add First Note
+              Add Note
             </button>
           )}
         </div>
@@ -114,21 +126,21 @@ export const TopicView: React.FC<TopicViewProps> = ({
                   onDeleteNote(note.id);
                 }
               }}
+              onUpdateContent={(newContent) =>
+                onSaveNote(
+                  {
+                    title: note.title,
+                    content: newContent,
+                    screenshots: note.screenshots,
+                    links: note.links || [],
+                  },
+                  note.id
+                )
+              }
               onPreviewImage={onPreviewImage}
             />
           ))}
         </div>
-      )}
-
-      {editorOpen && (
-        <NoteEditorModal
-          initialNote={editingNote}
-          onClose={() => setEditorOpen(false)}
-          onSave={(data) => {
-            onSaveNote(data, editingNote?.id);
-            setEditorOpen(false);
-          }}
-        />
       )}
     </div>
   );

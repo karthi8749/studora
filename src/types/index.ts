@@ -2,7 +2,15 @@ export interface Screenshot {
   id: string;
   dataUrl: string;
   caption?: string;
+  size?: number;
+  mimeType?: string;
   createdAt: number;
+}
+
+export interface WebLink {
+  id: string;
+  title: string;
+  url: string;
 }
 
 export interface Note {
@@ -11,6 +19,7 @@ export interface Note {
   title: string;
   content: string;
   screenshots: Screenshot[];
+  links?: WebLink[];
   createdAt: number;
   updatedAt: number;
 }

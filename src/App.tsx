@@ -13,7 +13,7 @@ import {
   saveNote,
   saveTopic,
 } from './db/indexedDb';
-import { ExportPayload, Note, Screenshot, Topic } from './types';
+import { ExportPayload, Note, Screenshot, Topic, WebLink } from './types';
 
 export function App() {
   const [topics, setTopics] = useState<Topic[]>([]);
@@ -72,7 +72,7 @@ export function App() {
   };
 
   const handleSaveNote = async (
-    data: { title: string; content: string; screenshots: Screenshot[] },
+    data: { title: string; content: string; screenshots: Screenshot[]; links: WebLink[] },
     existingNoteId?: string
   ) => {
     if (!selectedTopicId) return;
@@ -84,6 +84,7 @@ export function App() {
       title: data.title,
       content: data.content,
       screenshots: data.screenshots,
+      links: data.links,
       createdAt: existing?.createdAt || now,
       updatedAt: now,
     };
