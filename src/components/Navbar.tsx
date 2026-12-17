@@ -28,22 +28,22 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-[#FAF9F6]/90 dark:bg-[#111318]/90 backdrop-blur-md">
-      <div className="w-full px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="w-full px-4 sm:px-8 py-2.5 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-4">
         <button
           onClick={onGoHome}
-          className="flex items-center gap-2.5 text-left group focus:outline-none cursor-pointer"
+          className="flex items-center gap-2 text-left group focus:outline-none cursor-pointer shrink-0"
         >
           <img
             src={`${import.meta.env.BASE_URL}studora-logo.png`}
             alt="Studora"
-            className="h-9 w-auto object-contain group-hover:scale-105 transition-transform"
+            className="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform"
           />
-          <span className="font-bold text-xl tracking-tight text-slate-900 dark:text-slate-100">
+          <span className="font-bold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-slate-100">
             Stud<span className="text-amber-500">o</span>ra
           </span>
         </button>
 
-        <div className="flex-1 max-w-md relative">
+        <div className="order-3 sm:order-2 w-full sm:w-auto sm:flex-1 sm:max-w-md relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
@@ -54,7 +54,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           />
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="order-2 sm:order-3 flex items-center gap-1.5 sm:gap-2">
           <button
             onClick={onOpenGitHubSync}
             title="Upload / Sync to GitHub"
