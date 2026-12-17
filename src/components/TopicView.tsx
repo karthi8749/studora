@@ -46,7 +46,7 @@ export const TopicView: React.FC<TopicViewProps> = ({
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    <div className="w-full px-4 sm:px-8 py-8">
       <button
         onClick={onBack}
         className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-amber-500 transition-colors mb-5 cursor-pointer"

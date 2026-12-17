@@ -67,15 +67,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
   });
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+    <div className="w-full px-4 sm:px-8 py-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
             Study Topics
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Click a topic to view your lecture notes and uploaded screenshots.
-          </p>
         </div>
         <button
           onClick={openCreateModal}

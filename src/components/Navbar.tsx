@@ -24,22 +24,19 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-[#FAF9F6]/90 dark:bg-[#111318]/90 backdrop-blur-md">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="w-full px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
         <button
           onClick={onGoHome}
-          className="flex items-center gap-2.5 text-left group focus:outline-none"
+          className="flex items-center gap-2.5 text-left group focus:outline-none cursor-pointer"
         >
-          <div className="w-9 h-9 rounded-xl overflow-hidden bg-[#1B1E26] border border-amber-500/20 flex items-center justify-center shadow-md shadow-amber-500/15 group-hover:scale-105 transition-transform">
-            <img src="/studora-logo.png" alt="Studora" className="w-full h-full object-cover" />
-          </div>
-          <div>
-            <span className="font-bold text-lg tracking-tight text-slate-900 dark:text-slate-100">
-              Stud<span className="text-amber-500">o</span>ra
-            </span>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-none hidden sm:block">
-              Study &amp; Screenshot Atlas
-            </p>
-          </div>
+          <img
+            src={`${import.meta.env.BASE_URL}studora-logo.png`}
+            alt="Studora"
+            className="h-9 w-auto object-contain group-hover:scale-105 transition-transform"
+          />
+          <span className="font-bold text-xl tracking-tight text-slate-900 dark:text-slate-100">
+            Stud<span className="text-amber-500">o</span>ra
+          </span>
         </button>
 
         <div className="flex-1 max-w-md relative">

@@ -71,8 +71,8 @@ export const NoteEditorModal: React.FC<NoteEditorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm overflow-y-auto">
-      <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-[#1B1E26] border border-slate-200 dark:border-slate-800 p-6 shadow-2xl my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-black/70 backdrop-blur-sm overflow-y-auto">
+      <div className="w-full max-w-5xl rounded-2xl bg-white dark:bg-[#1B1E26] border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-2xl my-4">
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
             {initialNote ? 'Edit Note' : 'New Lecture Note'}
