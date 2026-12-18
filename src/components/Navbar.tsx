@@ -34,9 +34,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           className="flex items-center gap-2 text-left group focus:outline-none cursor-pointer shrink-0"
         >
           <img
-            src={`${import.meta.env.BASE_URL}studora-logo.png`}
+            src={`${import.meta.env.BASE_URL}app-icon.jpg`}
             alt="Studora"
-            className="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform"
+            className="h-8 sm:h-9 w-8 sm:w-9 rounded-xl object-cover group-hover:scale-105 transition-transform"
           />
           <span className="font-bold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-slate-100">
             Stud<span className="text-amber-500">o</span>ra
