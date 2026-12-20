@@ -84,7 +84,7 @@ export const NoteCard: React.FC<NoteCardProps> = ({
                     <img
                       src={shot.dataUrl}
                       alt={shot.caption || 'Screenshot'}
-                      className="block max-h-52 sm:max-h-60 w-auto max-w-full object-contain group-hover:scale-[1.01] transition-transform"
+                      className="block max-h-36 sm:max-h-40 w-auto max-w-full object-contain group-hover:scale-[1.01] transition-transform"
                     />
                   </div>
                 ))}
