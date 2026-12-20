@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Bold,
   CheckSquare,
@@ -168,6 +168,21 @@ export const RichTextNoteEditor: React.FC<RichTextNoteEditorProps> = ({
 }) => {
   const editorRef = useRef<HTMLDivElement>(null);
   const lastEmittedRef = useRef<string>(value);
+  const [lineCount, setLineCount] = useState<number>(() =>
+    Math.max(1, value ? value.split(/\r?\n/).length : 1),
+  );
+
+  const updateLineCount = () => {
+    const el = editorRef.current;
+    if (!el) {
+      setLineCount(Math.max(1, value ? value.split(/\r?\n/).length : 1));
+      return;
+    }
+    const text = el.innerText ?? '';
+    const domLines = text ? text.replace(/\n$/, '').split(/\r?\n/).length : 1;
+    const mdLines = value ? value.split(/\r?\n/).length : 1;
+    setLineCount(Math.max(1, domLines, mdLines));
+  };
 
   useEffect(() => {
     const el = editorRef.current;
@@ -176,6 +191,7 @@ export const RichTextNoteEditor: React.FC<RichTextNoteEditorProps> = ({
       el.innerHTML = markdownToHtml(value);
       lastEmittedRef.current = value;
     }
+    updateLineCount();
   }, [value]);
 
   const syncMarkdown = () => {
@@ -184,6 +200,7 @@ export const RichTextNoteEditor: React.FC<RichTextNoteEditorProps> = ({
     const md = htmlToMarkdown(el);
     lastEmittedRef.current = md;
     onChange(md);
+    updateLineCount();
   };
 
   const exec = (command: string, commandValue?: string) => {
@@ -311,41 +328,52 @@ export const RichTextNoteEditor: React.FC<RichTextNoteEditorProps> = ({
         </button>
       </div>
 
-      <div
-        ref={editorRef}
-        contentEditable
-        suppressContentEditableWarning
-        role="textbox"
-        aria-multiline="true"
-        data-placeholder={placeholder}
-        onInput={syncMarkdown}
-        onKeyDown={handleKeyDown}
-        onPaste={(e) => {
-          const items = e.clipboardData?.items;
-          const imageFiles: File[] = [];
-          if (items) {
-            for (const item of Array.from(items)) {
-              if (item.type.startsWith('image/')) {
-                const file = item.getAsFile();
-                if (file) imageFiles.push(file);
+      <div className={`flex items-stretch ${minHeightClass}`}>
+        <div
+          aria-hidden="true"
+          className="select-none shrink-0 w-8 pr-2.5 mr-3 border-r border-slate-200 dark:border-slate-800 text-right text-xs font-mono text-slate-400 dark:text-slate-600 leading-[22.75px] pt-[1px]"
+        >
+          {Array.from({ length: lineCount }, (_, idx) => (
+            <div key={idx}>{idx + 1}</div>
+          ))}
+        </div>
+
+        <div
+          ref={editorRef}
+          contentEditable
+          suppressContentEditableWarning
+          role="textbox"
+          aria-multiline="true"
+          data-placeholder={placeholder}
+          onInput={syncMarkdown}
+          onKeyDown={handleKeyDown}
+          onPaste={(e) => {
+            const items = e.clipboardData?.items;
+            const imageFiles: File[] = [];
+            if (items) {
+              for (const item of Array.from(items)) {
+                if (item.type.startsWith('image/')) {
+                  const file = item.getAsFile();
+                  if (file) imageFiles.push(file);
+                }
               }
             }
-          }
-          if (imageFiles.length === 0 && e.clipboardData?.files?.length) {
-            for (const file of Array.from(e.clipboardData.files)) {
-              if (file.type.startsWith('image/')) imageFiles.push(file);
+            if (imageFiles.length === 0 && e.clipboardData?.files?.length) {
+              for (const file of Array.from(e.clipboardData.files)) {
+                if (file.type.startsWith('image/')) imageFiles.push(file);
+              }
             }
-          }
-          if (imageFiles.length > 0 && onPasteFiles) {
-            e.preventDefault();
-            e.stopPropagation();
-            const dt = new DataTransfer();
-            imageFiles.forEach((f) => dt.items.add(f));
-            onPasteFiles(dt.files);
-          }
-        }}
-        className={`gd-rich-editor gd-no-focus-outline w-full text-sm text-slate-900 dark:text-slate-100 bg-transparent leading-relaxed break-words ${minHeightClass}`}
-      />
+            if (imageFiles.length > 0 && onPasteFiles) {
+              e.preventDefault();
+              e.stopPropagation();
+              const dt = new DataTransfer();
+              imageFiles.forEach((f) => dt.items.add(f));
+              onPasteFiles(dt.files);
+            }
+          }}
+          className={`gd-rich-editor gd-no-focus-outline flex-1 min-w-0 text-sm text-slate-900 dark:text-slate-100 bg-transparent leading-[22.75px] break-words ${minHeightClass}`}
+        />
+      </div>
     </div>
   );
 };
