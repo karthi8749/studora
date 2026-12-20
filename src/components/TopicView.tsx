@@ -79,16 +79,16 @@ export const TopicView: React.FC<TopicViewProps> = ({
         </button>
       </div>
 
-      {/* Inline GD Atlas-style Note Editor */}
-      {editorOpen && (
+      {/* Inline GD Atlas-style Note Editor (for creating new notes) */}
+      {editorOpen && !editingNote && (
         <InlineNoteEditor
-          initialNote={editingNote}
+          initialNote={null}
           onClose={() => {
             setEditorOpen(false);
             setEditingNote(null);
           }}
           onSave={(data) => {
-            onSaveNote(data, editingNote?.id);
+            onSaveNote(data);
             setEditorOpen(false);
             setEditingNote(null);
           }}
@@ -116,30 +116,47 @@ export const TopicView: React.FC<TopicViewProps> = ({
         </div>
       ) : (
         <div className="space-y-5">
-          {filteredNotes.map((note) => (
-            <NoteCard
-              key={note.id}
-              note={note}
-              onEdit={() => handleOpenEdit(note)}
-              onDelete={() => {
-                if (confirm(`Delete note "${note.title}"?`)) {
-                  onDeleteNote(note.id);
+          {filteredNotes.map((note) =>
+            editorOpen && editingNote?.id === note.id ? (
+              <InlineNoteEditor
+                key={note.id}
+                initialNote={editingNote}
+                onClose={() => {
+                  setEditorOpen(false);
+                  setEditingNote(null);
+                }}
+                onSave={(data) => {
+                  onSaveNote(data, editingNote.id);
+                  setEditorOpen(false);
+                  setEditingNote(null);
+                }}
+                onPreviewImage={onPreviewImage}
+              />
+            ) : (
+              <NoteCard
+                key={note.id}
+                note={note}
+                onEdit={() => handleOpenEdit(note)}
+                onDelete={() => {
+                  if (confirm(`Delete note "${note.title}"?`)) {
+                    onDeleteNote(note.id);
+                  }
+                }}
+                onUpdateContent={(newContent) =>
+                  onSaveNote(
+                    {
+                      title: note.title,
+                      content: newContent,
+                      screenshots: note.screenshots,
+                      links: note.links || [],
+                    },
+                    note.id
+                  )
                 }
-              }}
-              onUpdateContent={(newContent) =>
-                onSaveNote(
-                  {
-                    title: note.title,
-                    content: newContent,
-                    screenshots: note.screenshots,
-                    links: note.links || [],
-                  },
-                  note.id
-                )
-              }
-              onPreviewImage={onPreviewImage}
-            />
-          ))}
+                onPreviewImage={onPreviewImage}
+              />
+            )
+          )}
         </div>
       )}
     </div>
