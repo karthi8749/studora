@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ExternalLink, FileText, Globe, Link2, Paperclip, Plus, X } from 'lucide-react';
+import { Check, ExternalLink, FileText, Globe, Link2, Paperclip, Plus, X } from 'lucide-react';
 import { Note, Screenshot, WebLink } from '../types';
 import { RichTextNoteEditor } from './RichTextNoteEditor';
 
@@ -195,14 +195,25 @@ export const InlineNoteEditor: React.FC<InlineNoteEditorProps> = ({
           />
         </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          title="Close editor"
-          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 cursor-pointer"
-        >
-          <X className="w-4 h-4" />
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="submit"
+            title="Save note locally"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white shadow-sm shadow-amber-500/20 transition-colors cursor-pointer"
+          >
+            <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+            <span>Save</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onClose}
+            title="Close editor"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
       {/* Inline Web Link adder */}
