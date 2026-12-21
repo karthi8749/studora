@@ -2,13 +2,14 @@ import React from 'react';
 import { Calendar, ExternalLink, FileText, Globe, Pencil, Trash2 } from 'lucide-react';
 import { Note } from '../types';
 import { FormattedNoteContent, toggleChecklistLine } from './FormattedNoteContent';
+import { LightboxImage } from './LightboxModal';
 
 interface NoteCardProps {
   note: Note;
   onEdit: () => void;
   onDelete: () => void;
   onUpdateContent: (newContent: string) => void;
-  onPreviewImage: (dataUrl: string) => void;
+  onPreviewImage: (images: LightboxImage[], initialIndex: number) => void;
 }
 
 function formatBytes(bytes?: number): string {
@@ -73,23 +74,29 @@ export const NoteCard: React.FC<NoteCardProps> = ({
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Attached Images &amp; Files (click to preview)
             </p>
-            {imageShots.length > 0 && (
-              <div className="flex flex-wrap items-start gap-3">
-                {imageShots.map((shot) => (
-                  <div
-                    key={shot.id}
-                    onClick={() => onPreviewImage(shot.dataUrl)}
-                    className="group w-fit max-w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700/80 hover:border-amber-500/60 transition-all cursor-pointer"
-                  >
-                    <img
-                      src={shot.dataUrl}
-                      alt={shot.caption || 'Screenshot'}
-                      className="block max-h-36 sm:max-h-40 w-auto max-w-full object-contain group-hover:scale-[1.01] transition-transform"
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
+            {imageShots.length > 0 && (() => {
+              const lightboxImages: LightboxImage[] = imageShots.map((s) => ({
+                url: s.dataUrl,
+                caption: s.caption,
+              }));
+              return (
+                <div className="flex flex-wrap items-start gap-3">
+                  {imageShots.map((shot, idx) => (
+                    <div
+                      key={shot.id}
+                      onClick={() => onPreviewImage(lightboxImages, idx)}
+                      className="group w-fit max-w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700/80 hover:border-amber-500/60 transition-all cursor-pointer"
+                    >
+                      <img
+                        src={shot.dataUrl}
+                        alt={shot.caption || 'Screenshot'}
+                        className="block max-h-36 sm:max-h-40 w-auto max-w-full object-contain group-hover:scale-[1.01] transition-transform"
+                      />
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
             {pdfShots.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 {pdfShots.map((shot) => (

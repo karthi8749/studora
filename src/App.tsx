@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Dashboard } from './components/Dashboard';
 import { GitHubSyncModal } from './components/GitHubSyncModal';
-import { LightboxModal } from './components/LightboxModal';
+import { LightboxImage, LightboxModal } from './components/LightboxModal';
 import { Navbar } from './components/Navbar';
 import { TopicView } from './components/TopicView';
 import {
@@ -32,7 +32,9 @@ export function App() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<{ images: LightboxImage[]; initialIndex: number } | null>(
+    null
+  );
   const [isDark, setIsDark] = useState(true);
   const [loading, setLoading] = useState(true);
   const [githubSyncOpen, setGithubSyncOpen] = useState(false);
@@ -224,7 +226,7 @@ export function App() {
           }}
           onSaveNote={handleSaveNote}
           onDeleteNote={handleDeleteNote}
-          onPreviewImage={setPreviewImage}
+          onPreviewImage={(images, initialIndex) => setLightbox({ images, initialIndex })}
         />
       ) : (
         <Dashboard
@@ -240,7 +242,12 @@ export function App() {
         />
       )}
 
-      <LightboxModal imageUrl={previewImage} onClose={() => setPreviewImage(null)} />
+      <LightboxModal
+        images={lightbox?.images ?? []}
+        initialIndex={lightbox?.initialIndex ?? 0}
+        isOpen={Boolean(lightbox && lightbox.images.length > 0)}
+        onClose={() => setLightbox(null)}
+      />
 
       <GitHubSyncModal
         open={githubSyncOpen}

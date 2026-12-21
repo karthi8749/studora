@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, ExternalLink, FileText, Globe, Link2, Paperclip, Plus, X } from 'lucide-react';
 import { Note, Screenshot, WebLink } from '../types';
+import { LightboxImage } from './LightboxModal';
 import { RichTextNoteEditor } from './RichTextNoteEditor';
 
 interface InlineNoteEditorProps {
@@ -12,7 +13,7 @@ interface InlineNoteEditorProps {
     screenshots: Screenshot[];
     links: WebLink[];
   }) => void;
-  onPreviewImage: (dataUrl: string) => void;
+  onPreviewImage: (images: LightboxImage[], initialIndex: number) => void;
 }
 
 function formatBytes(bytes?: number): string {
@@ -291,34 +292,40 @@ export const InlineNoteEditor: React.FC<InlineNoteEditorProps> = ({
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Attached Images &amp; Files (click image to zoom)
             </p>
-            {imageShots.length > 0 && (
-              <div className="flex flex-wrap items-start gap-3">
-                {imageShots.map((shot) => (
-                  <div
-                    key={shot.id}
-                    onClick={() => onPreviewImage(shot.dataUrl)}
-                    className="group relative w-fit max-w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700/80 hover:border-amber-500/60 transition-all cursor-pointer"
-                  >
-                    <button
-                      type="button"
-                      title="Remove attachment"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setScreenshots((prev) => prev.filter((s) => s.id !== shot.id));
-                      }}
-                      className="absolute top-2 right-2 z-10 p-1.5 rounded-lg bg-slate-900/75 hover:bg-red-500 text-white backdrop-blur-sm transition-colors cursor-pointer shadow-sm"
+            {imageShots.length > 0 && (() => {
+              const lightboxImages: LightboxImage[] = imageShots.map((s) => ({
+                url: s.dataUrl,
+                caption: s.caption,
+              }));
+              return (
+                <div className="flex flex-wrap items-start gap-3">
+                  {imageShots.map((shot, idx) => (
+                    <div
+                      key={shot.id}
+                      onClick={() => onPreviewImage(lightboxImages, idx)}
+                      className="group relative w-fit max-w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700/80 hover:border-amber-500/60 transition-all cursor-pointer"
                     >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                    <img
-                      src={shot.dataUrl}
-                      alt={shot.caption || 'Screenshot'}
-                      className="block max-h-36 sm:max-h-40 w-auto max-w-full object-contain group-hover:scale-[1.01] transition-transform"
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
+                      <button
+                        type="button"
+                        title="Remove attachment"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setScreenshots((prev) => prev.filter((s) => s.id !== shot.id));
+                        }}
+                        className="absolute top-2 right-2 z-10 p-1.5 rounded-lg bg-slate-900/75 hover:bg-red-500 text-white backdrop-blur-sm transition-colors cursor-pointer shadow-sm"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                      <img
+                        src={shot.dataUrl}
+                        alt={shot.caption || 'Screenshot'}
+                        className="block max-h-36 sm:max-h-40 w-auto max-w-full object-contain group-hover:scale-[1.01] transition-transform"
+                      />
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
             {pdfShots.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 {pdfShots.map((shot) => (

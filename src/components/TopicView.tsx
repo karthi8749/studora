@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowLeft, FileText, Plus } from 'lucide-react';
 import { Note, Screenshot, Topic, WebLink } from '../types';
 import { InlineNoteEditor } from './InlineNoteEditor';
+import { LightboxImage } from './LightboxModal';
 import { NoteCard } from './NoteCard';
 
 interface TopicViewProps {
@@ -14,7 +15,7 @@ interface TopicViewProps {
     existingNoteId?: string
   ) => void;
   onDeleteNote: (noteId: string) => void;
-  onPreviewImage: (dataUrl: string) => void;
+  onPreviewImage: (images: LightboxImage[], initialIndex: number) => void;
 }
 
 export const TopicView: React.FC<TopicViewProps> = ({
