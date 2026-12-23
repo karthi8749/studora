@@ -146,10 +146,21 @@ export async function pullFromGitHub(config: GitHubSyncConfig): Promise<ExportPa
     `/contents/${SYNC_DATA_FILE}?ref=${encodeURIComponent(branch)}`
   );
 
-  if (!fileData.content) {
+  let base64Content = fileData.content;
+
+  // GitHub Contents API omits `content` for files > 1 MB; fall back to Git Blobs API (up to 100 MB)
+  if (!base64Content && fileData.sha) {
+    const blobData = await ghRequest<{ content?: string }>(
+      config,
+      `/git/blobs/${encodeURIComponent(fileData.sha)}`
+    );
+    base64Content = blobData.content;
+  }
+
+  if (!base64Content) {
     throw new Error('Remote workspace file is empty.');
   }
 
-  const jsonText = base64ToUtf8(fileData.content);
+  const jsonText = base64ToUtf8(base64Content);
   return JSON.parse(jsonText) as ExportPayload;
 }
