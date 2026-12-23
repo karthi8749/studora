@@ -180,18 +180,32 @@ export function printNotesAsPdf(options: PdfExportOptions): void {
   <style>
     @page {
       size: A4;
-      margin: 15mm 14mm;
+      margin: 0;
     }
     * {
       box-sizing: border-box;
     }
     body {
       margin: 0;
+      padding: 0 14mm;
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #0f172a;
       background: #ffffff;
       line-height: 1.5;
       font-size: 13px;
+    }
+    .page-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .page-table thead {
+      display: table-header-group;
+    }
+    .page-table tfoot {
+      display: table-footer-group;
+    }
+    .page-margin-spacer {
+      height: 14mm;
     }
     .doc-header {
       border-left: 5px solid #f59e0b;
@@ -367,23 +381,33 @@ export function printNotesAsPdf(options: PdfExportOptions): void {
   </style>
 </head>
 <body>
-  <header class="doc-header">
-    <div>
-      <h1 class="doc-title">${escapeHtml(categoryHeading || 'Study Notes')}</h1>
-      ${
-        sideHeading.trim()
-          ? `<p class="doc-side-heading">${escapeHtml(sideHeading.trim())}</p>`
-          : ''
-      }
-    </div>
-    <div class="doc-meta">
-      <div><strong>Studora</strong></div>
-      <div>${notes.length} ${notes.length === 1 ? 'note' : 'notes'} • ${escapeHtml(
-        new Date().toLocaleDateString()
-      )}</div>
-    </div>
-  </header>
-  <main>${notesHtml}</main>
+  <table class="page-table">
+    <thead><tr><td><div class="page-margin-spacer"></div></td></tr></thead>
+    <tfoot><tr><td><div class="page-margin-spacer"></div></td></tr></tfoot>
+    <tbody>
+      <tr>
+        <td>
+          <header class="doc-header">
+            <div>
+              <h1 class="doc-title">${escapeHtml(categoryHeading || 'Study Notes')}</h1>
+              ${
+                sideHeading.trim()
+                  ? `<p class="doc-side-heading">${escapeHtml(sideHeading.trim())}</p>`
+                  : ''
+              }
+            </div>
+            <div class="doc-meta">
+              <div><strong>Studora</strong></div>
+              <div>${notes.length} ${notes.length === 1 ? 'note' : 'notes'} • ${escapeHtml(
+                new Date().toLocaleDateString()
+              )}</div>
+            </div>
+          </header>
+          <main>${notesHtml}</main>
+        </td>
+      </tr>
+    </tbody>
+  </table>
 </body>
 </html>`;
 
