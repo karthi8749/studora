@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { FileText, FolderOpen, Image as ImageIcon, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Download, FileText, FolderOpen, Image as ImageIcon, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { Note, Topic } from '../types';
+import { PdfExportModal } from './PdfExportModal';
 
 interface DashboardProps {
   topics: Topic[];
@@ -21,6 +22,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 }) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTopic, setEditingTopic] = useState<Topic | null>(null);
+  const [pdfTopic, setPdfTopic] = useState<Topic | null>(null);
   const [title, setTitle] = useState('');
   const [courseName, setCourseName] = useState('');
   const [description, setDescription] = useState('');
@@ -123,26 +125,40 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                       {topic.courseName || 'Udemy Course'}
                     </span>
-                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button
-                        onClick={(e) => openEditModal(e, topic)}
-                        title="Edit topic"
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-amber-500/10 transition-colors"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (confirm(`Delete "${topic.title}" and all its notes?`)) {
-                            onDeleteTopic(topic.id);
-                          }
-                        }}
-                        title="Delete topic"
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition-colors"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                    <div className="flex items-center gap-1">
+                      {topicNotes.length > 0 && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPdfTopic(topic);
+                          }}
+                          title="Download PDF"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-500/10 transition-colors cursor-pointer"
+                        >
+                          <Download className="w-4 h-4" />
+                        </button>
+                      )}
+                      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button
+                          onClick={(e) => openEditModal(e, topic)}
+                          title="Edit topic"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-amber-500/10 transition-colors cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (confirm(`Delete "${topic.title}" and all its notes?`)) {
+                              onDeleteTopic(topic.id);
+                            }
+                          }}
+                          title="Delete topic"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -251,6 +267,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </form>
           </div>
         </div>
+      )}
+      {pdfTopic && (
+        <PdfExportModal
+          open={Boolean(pdfTopic)}
+          topic={pdfTopic}
+          notes={notes.filter((n) => n.topicId === pdfTopic.id)}
+          onClose={() => setPdfTopic(null)}
+        />
       )}
     </div>
   );
