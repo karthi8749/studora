@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { ArrowLeft, FileText, Plus } from 'lucide-react';
+import { ArrowLeft, FileDown, FileText, Plus } from 'lucide-react';
 import { Note, Screenshot, Topic, WebLink } from '../types';
 import { InlineNoteEditor } from './InlineNoteEditor';
 import { LightboxImage } from './LightboxModal';
 import { NoteCard } from './NoteCard';
+import { PdfExportModal } from './PdfExportModal';
 
 interface TopicViewProps {
   topic: Topic;
@@ -29,6 +30,7 @@ export const TopicView: React.FC<TopicViewProps> = ({
 }) => {
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingNote, setEditingNote] = useState<Note | null>(null);
+  const [pdfModalOpen, setPdfModalOpen] = useState(false);
 
   const filteredNotes = notes.filter((n) => {
     const q = searchQuery.toLowerCase();
@@ -71,13 +73,24 @@ export const TopicView: React.FC<TopicViewProps> = ({
           )}
         </div>
 
-        <button
-          onClick={handleOpenCreate}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-semibold text-sm shadow-lg shadow-amber-500/20 transition-all shrink-0 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          Add Note
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            onClick={() => setPdfModalOpen(true)}
+            disabled={notes.length === 0}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#1B1E26] border border-slate-200 dark:border-slate-700/80 hover:border-amber-500/50 text-slate-700 dark:text-slate-200 font-semibold text-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          >
+            <FileDown className="w-4 h-4 text-amber-500" />
+            Download PDF
+          </button>
+
+          <button
+            onClick={handleOpenCreate}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-semibold text-sm shadow-lg shadow-amber-500/20 transition-all cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            Add Note
+          </button>
+        </div>
       </div>
 
       {/* Inline GD Atlas-style Note Editor (for creating new notes) */}
@@ -160,6 +173,12 @@ export const TopicView: React.FC<TopicViewProps> = ({
           )}
         </div>
       )}
+      <PdfExportModal
+        open={pdfModalOpen}
+        topic={topic}
+        notes={notes}
+        onClose={() => setPdfModalOpen(false)}
+      />
     </div>
   );
 };
