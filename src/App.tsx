@@ -70,6 +70,46 @@ export function App() {
     loadData();
   }, []);
 
+  // Support mobile/browser back button & swipe-back navigation
+  useEffect(() => {
+    const handlePopState = () => {
+      if (lightbox) {
+        setLightbox(null);
+      } else if (selectedTopicId) {
+        setSelectedTopicId(null);
+        setSearchQuery('');
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [lightbox, selectedTopicId]);
+
+  const openTopic = (topicId: string) => {
+    window.history.pushState({ view: 'topic', topicId }, '');
+    setSelectedTopicId(topicId);
+    setSearchQuery('');
+  };
+
+  const closeTopic = () => {
+    setSelectedTopicId(null);
+    setSearchQuery('');
+    if (window.history.state?.view === 'topic') {
+      window.history.back();
+    }
+  };
+
+  const openLightbox = (images: LightboxImage[], initialIndex: number) => {
+    window.history.pushState({ view: 'lightbox' }, '');
+    setLightbox({ images, initialIndex });
+  };
+
+  const closeLightbox = () => {
+    setLightbox(null);
+    if (window.history.state?.view === 'lightbox') {
+      window.history.back();
+    }
+  };
+
   const handleSaveTopic = async (
     data: Omit<Topic, 'id' | 'createdAt' | 'updatedAt'>,
     existingId?: string
@@ -206,6 +246,7 @@ export function App() {
         onOpenGitHubSync={() => setGithubSyncOpen(true)}
         hasUnsyncedChanges={hasUnsyncedChanges}
         onGoHome={() => {
+          setLightbox(null);
           setSelectedTopicId(null);
           setSearchQuery('');
         }}
@@ -220,23 +261,17 @@ export function App() {
           topic={activeTopic}
           notes={activeTopicNotes}
           searchQuery={searchQuery}
-          onBack={() => {
-            setSelectedTopicId(null);
-            setSearchQuery('');
-          }}
+          onBack={closeTopic}
           onSaveNote={handleSaveNote}
           onDeleteNote={handleDeleteNote}
-          onPreviewImage={(images, initialIndex) => setLightbox({ images, initialIndex })}
+          onPreviewImage={openLightbox}
         />
       ) : (
         <Dashboard
           topics={topics}
           notes={notes}
           searchQuery={searchQuery}
-          onSelectTopic={(id) => {
-            setSelectedTopicId(id);
-            setSearchQuery('');
-          }}
+          onSelectTopic={openTopic}
           onSaveTopic={handleSaveTopic}
           onDeleteTopic={handleDeleteTopic}
         />
@@ -246,7 +281,7 @@ export function App() {
         images={lightbox?.images ?? []}
         initialIndex={lightbox?.initialIndex ?? 0}
         isOpen={Boolean(lightbox && lightbox.images.length > 0)}
-        onClose={() => setLightbox(null)}
+        onClose={closeLightbox}
       />
 
       <GitHubSyncModal
