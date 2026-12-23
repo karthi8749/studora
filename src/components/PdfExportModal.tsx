@@ -29,7 +29,6 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
   const [sideHeading, setSideHeading] = useState(topic.courseName || topic.description || '');
   const [orderedNotes, setOrderedNotes] = useState<Note[]>(notes);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set(notes.map((n) => n.id)));
-  const [includeTimestamps, setIncludeTimestamps] = useState(true);
   const [includeLinks, setIncludeLinks] = useState(true);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
@@ -84,7 +83,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
       categoryHeading: categoryHeading.trim() || topic.title,
       sideHeading: sideHeading.trim(),
       notes: selectedOrderedNotes,
-      includeTimestamps,
+      includeTimestamps: false,
       includeLinks,
     });
   };
@@ -256,15 +255,6 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
 
           {/* Toggles */}
           <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-slate-600 dark:text-slate-300">
-            <label className="inline-flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={includeTimestamps}
-                onChange={(e) => setIncludeTimestamps(e.target.checked)}
-                className="accent-amber-500 rounded"
-              />
-              Include timestamps
-            </label>
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
