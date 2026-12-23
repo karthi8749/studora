@@ -129,11 +129,6 @@ export function printNotesAsPdf(options: PdfExportOptions): void {
                 (shot) => `
               <figure class="screenshot-item">
                 <img src="${shot.dataUrl}" alt="${escapeHtml(shot.caption || 'Screenshot')}" />
-                ${
-                  shot.caption
-                    ? `<figcaption>${escapeHtml(shot.caption)}</figcaption>`
-                    : ''
-                }
               </figure>`
               )
               .join('')}</div>`
