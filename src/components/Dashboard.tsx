@@ -1,5 +1,19 @@
 import React, { useState } from 'react';
-import { Download, FileText, FolderOpen, Image as ImageIcon, Pencil, Plus, Trash2, X } from 'lucide-react';
+import {
+  Download,
+  Eye,
+  EyeOff,
+  FileText,
+  FolderOpen,
+  Image as ImageIcon,
+  KeyRound,
+  Lock,
+  Pencil,
+  Plus,
+  Trash2,
+  Unlock,
+  X,
+} from 'lucide-react';
 import { Note, Topic } from '../types';
 import { PdfExportModal } from './PdfExportModal';
 
@@ -7,18 +21,28 @@ interface DashboardProps {
   topics: Topic[];
   notes: Note[];
   searchQuery: string;
+  vaultUnlocked: boolean;
+  hasVaultPassword: boolean;
   onSelectTopic: (topicId: string) => void;
   onSaveTopic: (topic: Omit<Topic, 'id' | 'createdAt' | 'updatedAt'>, existingId?: string) => void;
   onDeleteTopic: (topicId: string) => void;
+  onToggleHideTopic: (topic: Topic) => void;
+  onUnlockOrLock: () => void;
+  onChangeVaultPassword: () => void;
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({
   topics,
   notes,
   searchQuery,
+  vaultUnlocked,
+  hasVaultPassword,
   onSelectTopic,
   onSaveTopic,
   onDeleteTopic,
+  onToggleHideTopic,
+  onUnlockOrLock,
+  onChangeVaultPassword,
 }) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTopic, setEditingTopic] = useState<Topic | null>(null);
@@ -58,7 +82,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
     setModalOpen(false);
   };
 
+  const hasHiddenTopics = topics.some((t) => t.isHidden);
+
   const filteredTopics = topics.filter((t) => {
+    if (t.isHidden && !vaultUnlocked) return false;
     const q = searchQuery.toLowerCase();
     if (!q) return true;
     return (
@@ -76,13 +103,41 @@ export const Dashboard: React.FC<DashboardProps> = ({
             Topics
           </h1>
         </div>
-        <button
-          onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-semibold text-sm shadow-lg shadow-amber-500/20 transition-all cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          New Topic
-        </button>
+        <div className="flex items-center gap-2">
+          {(hasHiddenTopics || hasVaultPassword) && (
+            <>
+              <button
+                onClick={onUnlockOrLock}
+                title={vaultUnlocked ? 'Lock hidden topics' : 'Unlock hidden topics'}
+                aria-label={vaultUnlocked ? 'Lock hidden topics' : 'Unlock hidden topics'}
+                className={`p-2.5 rounded-xl border transition-colors cursor-pointer ${
+                  vaultUnlocked
+                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-500'
+                    : 'bg-white dark:bg-[#1B1E26] border-slate-200 dark:border-slate-800 text-slate-400 hover:text-amber-500 hover:border-amber-500/40'
+                }`}
+              >
+                {vaultUnlocked ? <Unlock className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+              </button>
+              {vaultUnlocked && (
+                <button
+                  onClick={onChangeVaultPassword}
+                  title="Change vault password"
+                  aria-label="Change vault password"
+                  className="p-2.5 rounded-xl bg-white dark:bg-[#1B1E26] border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-amber-500 hover:border-amber-500/40 transition-colors cursor-pointer"
+                >
+                  <KeyRound className="w-4 h-4" />
+                </button>
+              )}
+            </>
+          )}
+          <button
+            onClick={openCreateModal}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-semibold text-sm shadow-lg shadow-amber-500/20 transition-all cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            New Topic
+          </button>
+        </div>
       </div>
 
       {filteredTopics.length === 0 ? (
@@ -122,10 +177,32 @@ export const Dashboard: React.FC<DashboardProps> = ({
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                      {topic.courseName || 'Udemy Course'}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                        {topic.courseName || 'Udemy Course'}
+                      </span>
+                      {topic.isHidden && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/15 text-slate-400 border border-slate-500/30">
+                          <EyeOff className="w-2.5 h-2.5" />
+                          Hidden
+                        </span>
+                      )}
+                    </div>
                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleHideTopic(topic);
+                        }}
+                        title={topic.isHidden ? 'Unhide topic' : 'Hide topic'}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-amber-500/10 transition-colors cursor-pointer"
+                      >
+                        {topic.isHidden ? (
+                          <Eye className="w-3.5 h-3.5" />
+                        ) : (
+                          <EyeOff className="w-3.5 h-3.5" />
+                        )}
+                      </button>
                       <button
                         onClick={(e) => openEditModal(e, topic)}
                         title="Edit topic"

@@ -29,6 +29,7 @@ export interface Topic {
   title: string;
   description: string;
   courseName?: string;
+  isHidden?: boolean;
   createdAt: number;
   updatedAt: number;
 }
@@ -36,6 +37,7 @@ export interface Topic {
 export interface ExportPayload {
   version: number;
   exportedAt: number;
+  vaultHash?: string;
   topics: Topic[];
   notes: Note[];
 }
