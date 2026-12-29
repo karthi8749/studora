@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
-import { ArrowLeft, FileDown, FileText, Plus } from 'lucide-react';
+import { ArrowLeft, FileDown, FileText, Flame, Plus } from 'lucide-react';
 import { Note, Screenshot, Topic, WebLink } from '../types';
 import { InlineNoteEditor } from './InlineNoteEditor';
 import { LightboxImage } from './LightboxModal';
 import { NoteCard } from './NoteCard';
 import { PdfExportModal } from './PdfExportModal';
+import { TopicStreakPanel } from './TopicStreakPanel';
 
 interface TopicViewProps {
   topic: Topic;
   notes: Note[];
   searchQuery: string;
   onBack: () => void;
+  onUpdateTopic: (patch: Partial<Topic>) => void;
   onSaveNote: (
     data: { title: string; content: string; screenshots: Screenshot[]; links: WebLink[] },
     existingNoteId?: string
@@ -24,6 +26,7 @@ export const TopicView: React.FC<TopicViewProps> = ({
   notes,
   searchQuery,
   onBack,
+  onUpdateTopic,
   onSaveNote,
   onDeleteNote,
   onPreviewImage,
@@ -75,6 +78,24 @@ export const TopicView: React.FC<TopicViewProps> = ({
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
+            type="button"
+            onClick={() => onUpdateTopic({ trackGoals: !topic.trackGoals })}
+            title={
+              topic.trackGoals
+                ? 'Disable daily streak & micro-goals for this topic'
+                : 'Enable daily streak & micro-goals for this topic'
+            }
+            className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border font-semibold text-sm transition-all cursor-pointer ${
+              topic.trackGoals
+                ? 'bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-400'
+                : 'bg-slate-100 dark:bg-[#1B1E26] border-slate-200 dark:border-slate-700/80 text-slate-500 dark:text-slate-400 hover:border-amber-500/40 hover:text-amber-500'
+            }`}
+          >
+            <Flame className="w-4 h-4" />
+            {topic.trackGoals ? 'Streak On' : 'Enable Streak'}
+          </button>
+
+          <button
             onClick={() => setPdfModalOpen(true)}
             disabled={notes.length === 0}
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#1B1E26] border border-slate-200 dark:border-slate-700/80 hover:border-amber-500/50 text-slate-700 dark:text-slate-200 font-semibold text-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
@@ -92,6 +113,15 @@ export const TopicView: React.FC<TopicViewProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Opt-in Anti-Procrastination Daily Streak & Micro-Goals Panel */}
+      {topic.trackGoals && (
+        <TopicStreakPanel
+          topic={topic}
+          notes={notes}
+          onUpdateTopic={onUpdateTopic}
+        />
+      )}
 
       {/* Inline GD Atlas-style Note Editor (for creating new notes) */}
       {editorOpen && !editingNote && (

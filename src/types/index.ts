@@ -24,12 +24,25 @@ export interface Note {
   updatedAt: number;
 }
 
+export interface StudyDayLog {
+  minutes: number;
+  completed: boolean;
+}
+
 export interface Topic {
   id: string;
   title: string;
   description: string;
   courseName?: string;
   isHidden?: boolean;
+  /** Opt-in anti-procrastination daily streak & micro-goal tracking (default off for one-time notes) */
+  trackGoals?: boolean;
+  dailyGoalMinutes?: number;
+  dailyMicroGoal?: string;
+  targetNoteCount?: number;
+  resumeHint?: string;
+  studyLog?: Record<string, StudyDayLog>;
+  usedFreezeDates?: string[];
   createdAt: number;
   updatedAt: number;
 }

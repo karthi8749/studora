@@ -131,10 +131,29 @@ export function App() {
       courseName: data.courseName,
       description: data.description,
       isHidden: existing?.isHidden,
+      trackGoals: data.trackGoals ?? existing?.trackGoals ?? false,
+      dailyGoalMinutes: data.dailyGoalMinutes ?? existing?.dailyGoalMinutes,
+      dailyMicroGoal: data.dailyMicroGoal ?? existing?.dailyMicroGoal,
+      targetNoteCount: data.targetNoteCount ?? existing?.targetNoteCount,
+      resumeHint: data.resumeHint ?? existing?.resumeHint,
+      studyLog: existing?.studyLog,
+      usedFreezeDates: existing?.usedFreezeDates,
       createdAt: existing?.createdAt || now,
       updatedAt: now,
     };
     await saveTopic(topic);
+    markUnsynced();
+    await loadData();
+  };
+
+  const handleUpdateTopic = async (topicId: string, patch: Partial<Topic>) => {
+    const existing = topics.find((t) => t.id === topicId);
+    if (!existing) return;
+    await saveTopic({
+      ...existing,
+      ...patch,
+      updatedAt: Date.now(),
+    });
     markUnsynced();
     await loadData();
   };
@@ -320,6 +339,7 @@ export function App() {
           notes={activeTopicNotes}
           searchQuery={searchQuery}
           onBack={closeTopic}
+          onUpdateTopic={(patch) => handleUpdateTopic(activeTopic.id, patch)}
           onSaveNote={handleSaveNote}
           onDeleteNote={handleDeleteNote}
           onPreviewImage={openLightbox}
