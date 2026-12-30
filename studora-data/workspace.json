@@ -1,7 +1,23 @@
 {
   "version": 1,
-  "exportedAt": 1798571458981,
+  "exportedAt": 1798651058159,
   "topics": [
+    {
+      "id": "e2c73f03-b556-46e7-a4f5-a7ba4ded5879",
+      "title": "Microservices , Spring Cloud",
+      "courseName": "Udemy",
+      "description": "Java - Microservices with Spring Cloud",
+      "createdAt": 1797470332195,
+      "updatedAt": 1798578437451,
+      "trackGoals": true,
+      "studyLog": {
+        "2026-12-30": {
+          "minutes": 140,
+          "completed": true
+        }
+      },
+      "dailyGoalMinutes": 60
+    },
     {
       "id": "e46c31f1-7150-497d-b03f-5ee23bbb8228",
       "title": "Art of Flirting❤️",
@@ -10,14 +26,6 @@
       "isHidden": true,
       "createdAt": 1797990133470,
       "updatedAt": 1798571455698
-    },
-    {
-      "id": "e2c73f03-b556-46e7-a4f5-a7ba4ded5879",
-      "title": "Microservices , Spring Cloud",
-      "courseName": "Udemy",
-      "description": "Java - Microservices with Spring Cloud",
-      "createdAt": 1797470332195,
-      "updatedAt": 1798400723906
     }
   ],
   "notes": [
